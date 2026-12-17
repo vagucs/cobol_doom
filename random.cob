@@ -1,0 +1,44 @@
+>>SOURCE FORMAT FREE
+*> Vanilla P_Random / M_ClearRandom — um unico fluxo (m_random).
+IDENTIFICATION DIVISION.
+PROGRAM-ID. p-random.
+
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "playstate.cpy".
+01 rnd-tmp BINARY-LONG.
+01 rnd-lo PIC X(128) VALUE
+    X"00086ddcdef1956b4bf8fe8c10424a15d32f50f29a1bcd80a1594d245f6e5530d48cd3f9164fc8321cbc348cca7844913e46b8be5bc598e0956819b2fcb6cab68dc50451b5f2912a27e39cc6e1c1db5d7aaff900af8f46ef2ef6a335a36da88702eb195c14918a4d45a64eb0add4a6715ea12932ef316fa4463c0225ab4b889c".
+01 rnd-hi PIC X(128) VALUE
+    X"0b382a928ae549924d3d62c4876a3fc5c35660cb7165aaf7b57150fa6c07ffed81e24f6b70a667f118dfef78c63a3c528003b8428fe091e051cea32d3f5aa8723b219f5f1c8b7b627dc40f46c2fd360e6de24711a15dba57f48a14347bfb1a24112e34e7e84c1fdd5425d8a5d46ac5f2622b27affe91be5476debb8878a3ecf9".
+
+LINKAGE SECTION.
+01 rnd-out BINARY-LONG.
+
+PROCEDURE DIVISION USING rnd-out.
+    ADD 1 TO ply-rnd
+    CALL "bit_and" USING BY VALUE ply-rnd BY VALUE 255 RETURNING ply-rnd
+    IF ply-rnd < 128
+        CALL "byte_at" USING BY REFERENCE rnd-lo BY VALUE ply-rnd
+            RETURNING rnd-out
+    ELSE
+        COMPUTE rnd-tmp = ply-rnd - 128
+        CALL "byte_at" USING BY REFERENCE rnd-hi BY VALUE rnd-tmp
+            RETURNING rnd-out
+    END-IF
+    GOBACK.
+
+END PROGRAM p-random.
+
+IDENTIFICATION DIVISION.
+PROGRAM-ID. clear-random.
+
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "playstate.cpy".
+
+PROCEDURE DIVISION.
+    MOVE 0 TO ply-rnd
+    GOBACK.
+
+END PROGRAM clear-random.

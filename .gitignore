@@ -1,0 +1,12 @@
+build/
+*.exe
+*.o
+*.i
+*.lst
+*.c.h
+*.c.l*.h
+
+# C gerado pelo cobc a partir dos .cob
+/*.c
+# logs de depuracao
+_*
